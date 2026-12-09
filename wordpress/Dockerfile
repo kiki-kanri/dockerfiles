@@ -5,7 +5,7 @@ FROM php:8.5-fpm-alpine
 
 # persistent dependencies
 RUN set -eux; \
-	php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 5 && version_compare(PHP_VERSION, "8.5.12", ">=") ? 0 : 1);'; \
+	php -r 'exit(PHP_MAJOR_VERSION === 8 && PHP_MINOR_VERSION === 5 && version_compare(PHP_VERSION, "8.5.13", ">=") ? 0 : 1);'; \
 	apk upgrade --no-cache; \
 	apk add --no-cache \
 # in theory, docker-entrypoint.sh is POSIX-compliant, but priority is a working, consistent image
@@ -100,8 +100,8 @@ RUN set -eux; \
 	} > "$PHP_INI_DIR/conf.d/error-logging.ini"
 
 RUN set -eux; \
-	version='6.9.11'; \
-	sha1='38e46b10acb2fe37ab20930f222075b9ee7e080d'; \
+	version='6.9.12'; \
+	sha1='5498af0d9e2fa55351602f28c50b8d2507640ac8'; \
 	\
 	curl -o wordpress.tar.gz -fL "https://wordpress.org/wordpress-$version.tar.gz"; \
 	echo "$sha1 *wordpress.tar.gz" | sha1sum -c -; \
