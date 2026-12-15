@@ -15,14 +15,7 @@ RUN \
     apt-get install -y --no-install-recommends acl ca-certificates git gosu mold supervisor tini tzdata unzip vim && \
     \
     ## Node
-    curl -fsSL https://deb.nodesource.com/setup_26.x -o /tmp/nodesource-setup.sh && \
-    bash /tmp/nodesource-setup.sh && \
-    rm /tmp/nodesource-setup.sh && \
-    apt-get update && \
-    apt-get install -y nodejs && \
-    npm upgrade -g && \
-    npm i -g npm@latest pnpm@latest yarn@latest && \
-    npm cache clean -g --force && \
+    ## TODO
     \
     ## PHP Extensions
     # Shared modules need PIC; do not inherit the PHP executable's PIE flags.
