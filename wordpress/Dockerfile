@@ -32,7 +32,13 @@ RUN set -ex; \
 		libpng-dev \
 		libwebp-dev \
 		libzip-dev \
+# musl ignores _FORTIFY_SOURCE without these headers
+		fortify-headers \
 	; \
+# Alpine's gcc already defaults to SSP, CET and relro/now; add the remaining hardening.
+	export CPPFLAGS='-D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -U_FORTIFY_SOURCE -D_FORTIFY_SOURCE=3'; \
+	export CFLAGS='-O2 -fPIC -fstack-protector-strong -fstack-clash-protection -ftrivial-auto-var-init=zero -Wformat -Werror=format-security'; \
+	export LDFLAGS='-Wl,-O1 -Wl,-z,relro,-z,now -Wl,-z,noexecstack'; \
 	\
 	docker-php-ext-configure gd \
 		--with-avif \
