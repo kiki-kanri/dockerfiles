@@ -7,34 +7,9 @@ FROM php:${PHP_VERSION}-fpm-trixie
 
 # Install packages and extensions in one layer.
 ADD --chmod=0700 https://github.com/mlocati/docker-php-extension-installer/releases/latest/download/install-php-extensions /usr/local/bin/
-COPY ./extensions.txt /tmp/extensions.txt
-RUN \
-    ## Base
-    apt-get update && \
-    apt-get upgrade -y && \
-    apt-get install -y --no-install-recommends acl ca-certificates git gosu mold supervisor tini tzdata unzip vim && \
-    \
-    ## Node
-    ## TODO
-    \
-    ## PHP Extensions
-    # Shared modules need PIC; do not inherit the PHP executable's PIE flags.
-    export CPPFLAGS='-D_LARGEFILE_SOURCE -D_FILE_OFFSET_BITS=64 -D_FORTIFY_SOURCE=3' && \
-    # The PECL installer overrides CPPFLAGS, so keep these defines in C/CXXFLAGS too.
-    export CFLAGS="-O2 -fPIC -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security ${CPPFLAGS}" && \
-    export CXXFLAGS="${CFLAGS} -D_GLIBCXX_ASSERTIONS" && \
-    export LDFLAGS='-fuse-ld=mold -Wl,-O1 -Wl,-z,relro,-z,now -Wl,-z,noexecstack' && \
-    EXTENSIONS="$(sed -E 's/#.*$//; /^\s*$/d' /tmp/extensions.txt | xargs)" && \
-    install-php-extensions ${EXTENSIONS} && \
-    \
-    ## Debug extensions (installed but disabled; downstream can enable either one)
-    IPE_DONT_ENABLE=1 install-php-extensions xdebug pcov && \
-    \
-    ## Cleanup
-    apt-get remove -y mold && \
-    apt-get autoremove -y --purge && \
-    apt-get clean && \
-    rm -rf /var/cache/apt/* /var/lib/apt/lists/*
+RUN --mount=type=bind,source=install.sh,target=/tmp/build/install.sh \
+    --mount=type=bind,source=extensions.txt,target=/tmp/build/extensions.txt \
+    bash /tmp/build/install.sh
 
 # Apply runtime defaults after extension installation so edits reuse build layers.
 COPY --chmod=0644 ./security.ini /usr/local/etc/php/conf.d/50-security.ini

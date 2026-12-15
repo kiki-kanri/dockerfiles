@@ -23,7 +23,6 @@ pq
 raphf
 redis
 sockets
-swoole
 xsl
 yaml
 zip
